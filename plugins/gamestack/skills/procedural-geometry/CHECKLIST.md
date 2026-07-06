@@ -27,16 +27,21 @@ Actionable **Do / Don't** plus **Test-for** criteria for generating geometry tha
 **Do**
 - [ ] Choose **heightfield** unless the design needs overhangs/caves/arches; choose **voxel/SDF** only for true 3D topology — and commit it up front.
 - [ ] Pick the extractor: **marching cubes** for smooth/simple (+ Transvoxel seams, weld duplicates), **dual contouring** for sharp features + easy LOD (+ non-manifold repair).
-- [ ] Run **hydraulic + thermal erosion** as an **offline bake**, then **cache** it.
+- [ ] Run **particle (droplet) erosion** on a **depression-filled** surface, and/or **flow-routed erosion** (flow accumulation → stream-power incision, `Δh = K·Aᵐ·Sⁿ`) where drainage must be exact and parameters must transfer across scale — both as an **offline bake**, then **cache**.
+- [ ] **Derive rivers and lakes from flow accumulation** over the eroded field (Priority-Flood fill → accumulation → Hack's-law width → Strahler order) — never author water independently of drainage.
+- [ ] Expose erosion/accumulation **fidelity as a preview-vs-final dial** (droplet/iteration/sample count) — same seed for both, so a preview is diffable against the shipped bake.
 - [ ] LOD + chunk the terrain; fill LOD-boundary **cracks** with skirts or edge-matching.
 
 **Don't**
 - [ ] Don't ship voxels for flat terrain (huge cost, unused) or try to fake overhangs on a heightfield (impossible).
 - [ ] Don't use marching cubes where sharp architecture matters (it rounds every corner).
 - [ ] Don't run erosion or meshing per frame / on load (stalls) — bake and cache.
+- [ ] Don't run droplet erosion over unfilled pits and expect clean drainage (momentum-free droplets stall/pool).
+- [ ] Don't hand-author rivers/lakes independent of the heightfield ("decorative water" — crosses ridgelines, ignores watersheds).
+- [ ] Don't ship un-smoothed D8 grid routing (visible zigzag along axes/diagonals) — use D∞, Chaikin smoothing, or grid-free transport.
 - [ ] Don't let chunk edges open see-through cracks or pop unmasked.
 
-**Test for** — Does any requirement need two surfaces over one column? Extract a cube corner: rounded (MC) or sharp (DC) as intended? Post-erosion: connected drainage, talus-respecting slopes, sediment-smoothed valleys? At a LOD seam (grazing angle): no through-gap, no unmasked geometry jump?
+**Test for** — Does any requirement need two surfaces over one column? Extract a cube corner: rounded (MC) or sharp (DC) as intended? Post-erosion: connected drainage, talus-respecting slopes, sediment-smoothed valleys, no pit-stall pooling? Does every channel **net-descend**, do tributaries visibly **confluence**, does width grow **monotonically** with drainage area, do lakes sit flat at their pour-point? Any **D8 zigzag** along grid axes/diagonals? At a LOD seam (grazing angle): no through-gap, no unmasked geometry jump?
 
 ---
 
@@ -96,6 +101,7 @@ Hand-authored contracts the generator must respect — fix before generating, va
 - [ ] **Representation + extractor** (heightfield vs voxel/SDF; MC vs DC) → architecture decision, fixed up front from topology needs.
 - [ ] **Mesh topology validator** (winding/normals · manifold · no degenerate tris/UVs · watertight where required · weld threshold) → the correctness floor.
 - [ ] **Erosion bake + cache** and **chunk crack-free contract** → erosion never per-frame; assert no through-gap between adjacent-LOD chunks.
+- [ ] **Hydrology derivation** (Priority-Flood fill → flow accumulation → discharge classification) as a pure function of `(heightfield, seed)` → machine-checkable: net-descent, confluence, monotone width, flat lake pour-points.
 - [ ] **Connectivity/navigability validators** (caves reach surface; WFC/dungeons navigable) → flood-fill / pathfind check.
 - [ ] **Noise/erosion/biome presets** (hand-authored parameter *ranges*, seeds recorded) → not free-rolling sliders.
 - [ ] **Scatter = instance references + transforms** (small vetted library) → reject bespoke per-plant geometry and grid-aligned placement.

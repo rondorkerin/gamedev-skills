@@ -5,6 +5,17 @@ All notable changes to this skill pack are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.11.5] — 2026-07-05
+
+### Added — `procedural-geometry`: flow-routed erosion + hydrology derivation, D8 artifacts, tunable-fidelity bakes
+
+- `GUIDE.md` §B.3 (erosion) splits into two named rules: **B.3 particle (droplet) erosion** (Lague, unchanged core content, now explicit about its two weaknesses — parameters don't transfer across scale, and momentum-free droplets stall in unfilled pits) and new **B.4 flow-routed erosion** (Braun & Willett 2013's stream-power solver; Cordonnier et al. 2016's tectonic-uplift terrain generation) — flow accumulation over a receiver graph, incision by `Δh = K·Aᵐ·Sⁿ`, exponents close to scale-free, incision-only passes safe under a protect mask. Old B.4 (LOD/chunking) renumbers to B.5.
+- New **B.6**, "Derive water as ONE quantity": a brook/stream/river/lake is the same drainage network read at different flow magnitudes — Priority-Flood depression fill (Barnes, Lehman & Mulla 2014) for a filled surface + receiver tree (lakes fall out at their pour point), flow accumulation for the network, Hack's law (1957) for width, Strahler order (1952) for a rendering/gameplay tier. Names "decorative water" (hand-authored rivers/lakes that ignore the terrain) as a failure mode, and D8 grid-routing zigzag as a related artifact (fixed by D∞ routing, Tarboton 1997, or grid-free transport).
+- New **B.7**, a tunable-fidelity bake pattern: expose erosion/accumulation cost as one dial (droplet/iteration/sample count) — cheap seeded preview during iteration, same seed at full convergence for the shipped bake. Cites McDonald & Cordonnier's stochastic geomorphological transport (verified to exist via the authors' own project page/repo; tagged ⚠️ single-source for its specific technical claims).
+- `CHECKLIST.md` §B gains matching Do/Don't/Test-for items (derive water from accumulation, run droplets on a filled surface, expose fidelity as a same-seed dial, check net-descent/confluence/monotone-width/D8-zigzag) and a headless-guardrails bullet for the hydrology pipeline as a pure function of `(heightfield, seed)`.
+- `SKILL.md` frontmatter/body/piece-summary updated with the new trigger phrases (flow accumulation, stream power erosion, hydrology, drainage network, priority flood, D8, D∞, watershed, Hack's law, Strahler order) and the "two ideas to anchor on" framing now states hydrology as a derived read of the same eroded field, not a second authored system.
+- `docs/research/round3-technical/T4-procedural-geometry.md` gains matching B.4/B.6/B.7 detail sections, three new Key Findings (6a/6b/6c), updated Recommendations/Caveats, and the newly verified citations (Braun & Willett 2013; Cordonnier et al. 2016; Barnes, Lehman & Mulla 2014; Tarboton 1997; Hack 1957; Strahler 1952; McDonald & Cordonnier, tagged ⚠️).
+
 ## [0.11.4] — 2026-06-30
 
 ### Changed — renamed `plugin-update` to `gamestack-upgrade`
